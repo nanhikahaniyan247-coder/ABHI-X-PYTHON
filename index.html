@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ABHI X PYTHON - ULTIMATE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-bg: #0d0d0d;
+            --card-bg: #111111;
+            --border: #333;
+            --glow: 0 0 10px rgba(0, 255, 65, 0.3);
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- Animations --- */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 65, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0); }
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hacker-border {
+            border: 1px solid var(--neon-green);
+            box-shadow: var(--glow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Scanline Effect */
+        .hacker-border::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0,255,65,0.1), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+        }
+
+        .neon-text {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .card {
+            background: rgba(17, 17, 17, 0.95);
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: var(--neon-green);
+            transform: translateY(-2px);
+        }
+
+        /* --- Custom Buttons --- */
+        .nav-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-btn.active {
+            color: #000;
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+            font-weight: 800;
+        }
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 0%; height: 2px;
+            background: var(--neon-green);
+            transition: width 0.3s;
+        }
+        .nav-btn:not(.active):hover::after { width: 100%; }
+
+        /* --- Status Indicators --- */
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .win { color: #00ff41; border: 1px solid #00ff41; background: rgba(0,255,65,0.1); }
+        .loss { color: #ff3333; border: 1px solid #ff3333; background: rgba(255,51,51,0.1); }
+        .pending { color: #ffee00; border: 1px dashed #ffee00; animation: pulse-green 2s infinite; }
+
+        /* --- Layout --- */
+        .main-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .big-text { font-size: 5rem; line-height: 1; font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: slideIn 0.3s ease-out; }
+
+    </style>
+</head>
+<body>
+
+    <main class="main-container px-4 py-6">
+        
+        <header class="flex justify-between items-center mb-8 border-b border-gray-800 pb-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tighter neon-text">ABHI X PYTHON</h1>
+                <p class="text-xs text-gray-500 font-mono tracking-widest">SYSTEM: <span id="systemStatus" class="text-green-500">ONLINE</span></p>
+            </div>
+            <div class="text-right">
+                <div class="text-[10px] text-gray-400">DEV HANDLE</div>
+                <div class="text-sm font-bold text-white bg-gray-800 px-2 py-1 rounded">@ABHI_SCRIPT</div>
+            </div>
+        </header>
+
+        <section id="tab-home" class="tab-content active">
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="card rounded-lg p-3 text-center">
+                    <div class="text-gray-500 text-xs uppercase tracking-wider">Period</div>
+                    <div id="periodDisplay" class="text-xl font-bold font-mono">----</div>
+                </div>
+                <div class="card rounded-lg p-3 text-center">
+                    <div class="text-gray-500 text-xs uppercase tracking-wider">Timer</div>
+                    <div id="timerDisplay" class="text-xl font-bold font-mono text-red-500">--:--</div>
+                </div>
+            </div>
+
+            <div class="hacker-border rounded-xl p-6 text-center mb-6 bg-black relative">
+                <div class="absolute top-2 right-2">
+                    <i class="fas fa-microchip text-gray-700 animate-pulse"></i>
+                </div>
+                <div class="text-gray-400 text-sm uppercase tracking-[0.2em] mb-2">Algorithm Output</div>
+                <div id="predictionDisplay" class="big-text neon-text mb-2">--</div>
+                <div id="logicBadge" class="inline-block px-3 py-1 rounded border border-gray-700 text-xs text-gray-400 font-mono">
+                    WAITING FOR DATA...
+                </div>
+            </div>
+
+            <div class="card rounded-lg p-4 flex items-center justify-between mb-6">
+                <div>
+                    <div class="text-xs text-gray-500">LAST RESULT</div>
+                    <div id="lastResult" class="text-lg font-bold">Waiting...</div>
+                </div>
+                <div id="lastStatusIcon" class="text-2xl text-gray-700"><i class="fas fa-circle-notch fa-spin"></i></div>
+            </div>
+        </section>
+
+        <section id="tab-history" class="tab-content">
+            <h2 class="text-xl font-bold mb-4 neon-text border-l-4 border-green-500 pl-3">EXECUTION LOG</h2>
+            <div id="historyContainer" class="space-y-3 pb-4">
+                <div class="text-center text-gray-600 py-10 font-mono text-xs">NO LOGS AVAILABLE</div>
+            </div>
+        </section>
+
+        <section id="tab-stats" class="tab-content">
+            <h2 class="text-xl font-bold mb-4 neon-text border-l-4 border-green-500 pl-3">SYSTEM METRICS</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="card p-4 rounded-lg text-center">
+                    <div class="text-gray-500 text-xs">ACCURACY</div>
+                    <div id="statAccuracy" class="text-3xl font-bold text-white">0%</div>
+                </div>
+                <div class="card p-4 rounded-lg text-center">
+                    <div class="text-gray-500 text-xs">TOTAL EXEC</div>
+                    <div id="statTotal" class="text-3xl font-bold text-white">0</div>
+                </div>
+                <div class="card p-4 rounded-lg text-center border-green-900/50">
+                    <div class="text-gray-500 text-xs">WINS</div>
+                    <div id="statWins" class="text-3xl font-bold text-green-500">0</div>
+                </div>
+                <div class="card p-4 rounded-lg text-center border-red-900/50">
+                    <div class="text-gray-500 text-xs">LOSSES</div>
+                    <div id="statLosses" class="text-3xl font-bold text-red-500">0</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 w-full bg-black/90 backdrop-blur-md border-t border-gray-800 z-50">
+        <div class="max-w-md mx-auto flex justify-around items-center h-16">
+            <button class="nav-btn active flex-1 h-full flex flex-col items-center justify-center gap-1 text-gray-400" data-tab="home">
+                <i class="fas fa-terminal text-lg"></i>
+                <span class="text-[10px] tracking-wider">RUN</span>
+            </button>
+            <button class="nav-btn flex-1 h-full flex flex-col items-center justify-center gap-1 text-gray-400" data-tab="history">
+                <i class="fas fa-list-ul text-lg"></i>
+                <span class="text-[10px] tracking-wider">LOGS</span>
+            </button>
+            <button class="nav-btn flex-1 h-full flex flex-col items-center justify-center gap-1 text-gray-400" data-tab="stats">
+                <i class="fas fa-chart-bar text-lg"></i>
+                <span class="text-[10px] tracking-wider">STATS</span>
+            </button>
+        </div>
+    </nav>
+
+<script>
+    // --- CONFIGURATION ---
+    const CONFIG = {
+        API_URL: 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json',
+        HISTORY_SIZE: 10 // Size for trend analysis
+    };
+
+    // --- STATE MANAGEMENT ---
+    const State = {
+        lastIssue: null,
+        history: [], // Stores our local prediction history
+        apiHistory: [], // Stores raw API data
+        isProcessing: false,
+        timerInterval: null
+    };
+
+    // --- UI CONTROLLER ---
+    const UI = {
+        period: document.getElementById('periodDisplay'),
+        timer: document.getElementById('timerDisplay'),
+        prediction: document.getElementById('predictionDisplay'),
+        badge: document.getElementById('logicBadge'),
+        historyList: document.getElementById('historyContainer'),
+        lastResult: document.getElementById('lastResult'),
+        lastIcon: document.getElementById('lastStatusIcon'),
+        
+        // Stats
+        statAcc: document.getElementById('statAccuracy'),
+        statTotal: document.getElementById('statTotal'),
+        statWins: document.getElementById('statWins'),
+        statLoss: document.getElementById('statLosses'),
+
+        renderHistory() {
+            if(State.history.length === 0) return;
+            this.historyList.innerHTML = State.history.map((item, index) => {
+                let statusHtml = '';
+                if(item.status === 'pending') statusHtml = '<span class="status-badge pending">RUNNING</span>';
+                else if(item.status === 'win') statusHtml = '<span class="status-badge win">SUCCESS</span>';
+                else statusHtml = '<span class="status-badge loss">FAIL</span>';
+
+                return `
+                <div class="card p-3 rounded flex justify-between items-center animate-[slideIn_0.3s_ease-out]">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-gray-500 font-mono">#${item.issue.slice(-4)}</span>
+                        <span class="font-bold text-white">${item.result}</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-gray-400 mb-1">${item.logic}</div>
+                        ${statusHtml}
+                    </div>
+                </div>`;
+            }).join('');
+        },
+
+        updateStats() {
+            const wins = State.history.filter(h => h.status === 'win').length;
+            const losses = State.history.filter(h => h.status === 'loss').length;
+            const total = wins + losses;
+            const acc = total === 0 ? 0 : Math.round((wins / total) * 100);
+
+            this.statWins.innerText = wins;
+            this.statLoss.innerText = losses;
+            this.statTotal.innerText = total;
+            this.statAcc.innerText = acc + "%";
+            
+            if(acc >= 80) this.statAcc.classList.add('text-green-400');
+            else if(acc < 50 && total > 0) this.statAcc.classList.add('text-red-400');
+        }
+    };
+
+    // --- CORE LOGIC (PYTHON PORT) ---
+    const Logic = {
+        // Helper: Format API numbers to BIG/SMALL
+        toType: (num) => parseInt(num) >= 5 ? 'BIG' : 'SMALL',
+
+        detectTrend(results) {
+            // results: Array of strings ['BIG', 'SMALL'...] (Newest at index 0 in API, but Python logic expects Oldest->Newest)
+            // We slice 10 and reverse to match Python "oldest -> newest" logic
+            const sample = results.slice(0, 10).reverse(); 
+            
+            if (sample.length < 3) return null;
+
+            // Dragon: All same
+            if (sample.every(r => r === sample[0])) return 'dragon';
+
+            // Zigzag: Strictly alternating
+            const isZigzag = sample.every((val, i) => {
+                if (i === sample.length - 1) return true;
+                return val !== sample[i + 1];
+            });
+            if (isZigzag) return 'zigzag';
+
+            return null;
+        },
+
+        getFrequency(results) {
+            const last5 = results.slice(0, 5); // Newest 5
+            const bigCount = last5.filter(r => r === 'BIG').length;
+            const smallCount = last5.filter(r => r === 'SMALL').length;
+            return bigCount >= smallCount ? 'BIG' : 'SMALL';
+        },
+
+        // Main Predict Function
+        predict(apiData) {
+            // Transform API data to types
+            const results = apiData.map(item => this.toType(item.number));
+            const trend = this.detectTrend(results);
+            
+            // Random factor using Math.random() (0.0 to 1.0)
+            const rand = Math.random();
+            let prediction = '';
+            let logicType = '';
+
+            // Note: results[0] is the LATEST result
+            
+            if (trend === 'dragon') {
+                logicType = 'DRAGON TREND';
+                // Python: base = results[-1] (latest)
+                let base = results[0]; 
+                // 20% random flip
+                if (rand < 0.2) base = (base === 'BIG' ? 'SMALL' : 'BIG');
+                prediction = base;
+            } 
+            else if (trend === 'zigzag') {
+                logicType = 'ZIGZAG TREND';
+                // Python: base = "B" if results[-1] == "S" else "S"
+                let base = (results[0] === 'SMALL' ? 'BIG' : 'SMALL');
+                // 10% random flip
+                if (rand < 0.1) base = (base === 'BIG' ? 'SMALL' : 'BIG');
+                prediction = base;
+            } 
+            else {
+                logicType = 'FREQ + RAND';
+                // Python: base = frequency + 60% random flip
+                let base = this.getFrequency(results);
+                // 60% random flip (User's code: < 0.6)
+                if (rand < 0.6) base = (base === 'BIG' ? 'SMALL' : 'BIG');
+                prediction = base;
+            }
+
+            return { result: prediction, logic: logicType };
+        }
+    };
+
+    // --- APP CONTROLLER ---
+    async function fetchData() {
+        try {
+            const res = await fetch(`${CONFIG.API_URL}?ts=${Date.now()}`);
+            const data = await res.json();
+            if(data.code === 0 && data.data && data.data.list.length > 0) {
+                return data.data.list;
+            }
+        } catch (e) {
+            console.error("API Error", e);
+        }
+        return null;
+    }
+
+    async function gameLoop() {
+        if(State.isProcessing) return;
+        State.isProcessing = true;
+
+        const list = await fetchData();
+        if (!list) { State.isProcessing = false; return; }
+
+        const latestIssue = list[0].issueNumber;
+        const latestResultNum = list[0].number;
+        const latestResultType = Logic.toType(latestResultNum);
+
+        // Update UI info
+        UI.lastResult.innerHTML = `<span class="${latestResultType === 'BIG' ? 'text-green-400' : 'text-blue-400'}">${latestResultType}</span> (Num: ${latestResultNum})`;
+        
+        // 1. Check if a new round started
+        if (latestIssue !== State.lastIssue) {
+            // A new result has arrived! 
+            // Check previous prediction if exists
+            if (State.history.length > 0 && State.history[0].status === 'pending') {
+                const prev = State.history[0];
+                if (prev.issue === latestIssue) {
+                    prev.status = (prev.result === latestResultType) ? 'win' : 'loss';
+                    UI.lastIcon.innerHTML = prev.status === 'win' 
+                        ? '<i class="fas fa-check-circle text-green-500"></i>' 
+                        : '<i class="fas fa-times-circle text-red-500"></i>';
+                    UI.updateStats();
+                }
+            }
+
+            State.lastIssue = latestIssue;
+            
+            // 2. Make NEW Prediction for NEXT round
+            const nextIssue = (BigInt(latestIssue) + 1n).toString();
+            const predictionData = Logic.predict(list);
+
+            const newEntry = {
+                issue: nextIssue,
+                result: predictionData.result,
+                logic: predictionData.logic,
+                status: 'pending'
+            };
+
+            State.history.unshift(newEntry);
+            
+            // UI Updates
+            UI.period.innerText = nextIssue.slice(-4);
+            UI.prediction.innerText = predictionData.result;
+            UI.prediction.className = `big-text ${predictionData.result === 'BIG' ? 'text-green-400' : 'text-blue-400'} animate-[pulse_0.5s]`;
+            UI.badge.innerText = predictionData.logic;
+            UI.renderHistory();
+        }
+
+        State.isProcessing = false;
+    }
+
+    // --- TIMER & INIT ---
+    function startTimer() {
+        setInterval(() => {
+            const d = new Date();
+            const s = d.getSeconds();
+            const remaining = 30 - (s % 30);
+            
+            UI.timer.innerText = `00:${remaining.toString().padStart(2, '0')}`;
+            if(remaining <= 5) UI.timer.classList.add('text-red-500', 'animate-pulse');
+            else UI.timer.classList.remove('text-red-500', 'animate-pulse');
+
+            if(remaining === 30 || remaining === 1) gameLoop();
+        }, 1000);
+    }
+
+    // Tab Switching
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+    });
+
+    // Start
+    gameLoop();
+    startTimer();
+
+</script>
+</body>
+</html>
